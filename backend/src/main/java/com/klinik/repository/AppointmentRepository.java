@@ -36,4 +36,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     
     @Query("SELECT COUNT(a) FROM Appointment a WHERE a.doctor = :doctor AND a.tarih = :tarih")
     Long countByDoctorAndTarih(@Param("doctor") Doctor doctor, @Param("tarih") LocalDate tarih);
+
+    @Query("SELECT COUNT(DISTINCT a.tc) FROM Appointment a")
+    Long countDistinctPatients();
 }

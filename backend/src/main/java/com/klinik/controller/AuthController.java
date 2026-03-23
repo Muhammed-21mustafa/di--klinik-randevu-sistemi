@@ -46,7 +46,7 @@ public class AuthController {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            loginRequest.getUsername(),
+                            loginRequest.getEmail(),
                             loginRequest.getPassword()
                     )
             );
@@ -56,7 +56,7 @@ public class AuthController {
 
             String role = authentication.getAuthorities().iterator().next().getAuthority();
             Long userId = null;
-            String username = loginRequest.getUsername();
+            String username = loginRequest.getEmail();
 
             if (role.equals("ROLE_ADMIN")) {
                 Optional<Admin> admin = adminService.getAdminByUsername(username);

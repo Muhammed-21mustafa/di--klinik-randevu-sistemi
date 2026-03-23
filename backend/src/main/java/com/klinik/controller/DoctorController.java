@@ -76,4 +76,23 @@ public class DoctorController {
             return ResponseEntity.badRequest().body("Mevcut şifre yanlış.");
         }
     }
+
+    @GetMapping("/{id}/availabilities")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<List<com.klinik.model.DoctorAvailability>> getDoctorAvailabilities(@PathVariable Long id) {
+        return ResponseEntity.ok(doctorService.getDoctorAvailabilities(id));
+    }
+
+    @PostMapping("/{id}/availabilities")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<String> saveDoctorAvailabilities(
+            @PathVariable Long id, 
+            @RequestBody List<com.klinik.model.DoctorAvailability> availabilities) {
+        try {
+            doctorService.saveDoctorAvailabilities(id, availabilities);
+            return ResponseEntity.ok("Çalışma saatleri başarıyla kaydedildi.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Çalışma saatleri kaydedilirken hata oluştu: " + e.getMessage());
+        }
+    }
 }

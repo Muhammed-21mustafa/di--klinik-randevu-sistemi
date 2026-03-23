@@ -26,6 +26,9 @@ public class AppointmentService {
     @Autowired
     private InvoiceService invoiceService;
 
+    @Autowired
+    private com.klinik.repository.DoctorAvailabilityRepository doctorAvailabilityRepository;
+
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
     }
@@ -70,8 +73,8 @@ public class AppointmentService {
         }
 
         // Check if time is within doctor's working hours
-        if (!isWithinWorkingHours(doctor, appointment.getSaat())) {
-            throw new RuntimeException("Seçilen saat doktorun çalışma saatleri dışında");
+        if (!isWithinWorkingHours(doctor, appointment.getTarih(), appointment.getSaat())) {
+            throw new RuntimeException("Seçilen gün ve saat doktorun çalışma takvimine uygun değil (veya doktor o gün çalışmıyor)");
         }
 
         // Save appointment
@@ -124,22 +127,20 @@ public class AppointmentService {
         return !conflictingAppointments.isEmpty();
     }
 
-    private boolean isWithinWorkingHours(Doctor doctor, LocalTime appointmentTime) {
-        String workingHours = doctor.getCalismaSaatleri();
-        if (workingHours == null || workingHours.isEmpty()) {
-            return true; // If no working hours specified, allow all times
+    private boolean isWithinWorkingHours(Doctor doctor, LocalDate date, LocalTime appointmentTime) {
+        List<com.klinik.model.DoctorAvailability> availabilities = doctorAvailabilityRepository
+                .findByDoctorAndDayOfWeek(doctor, date.getDayOfWeek());
+        
+        if (availabilities.isEmpty()) {
+            return false; // No availability on this day
         }
 
-        // Parse working hours (format: "09:00-17:00")
-        try {
-            String[] hours = workingHours.split("-");
-            LocalTime startTime = LocalTime.parse(hours[0]);
-            LocalTime endTime = LocalTime.parse(hours[1]);
-
-            return !appointmentTime.isBefore(startTime) && !appointmentTime.isAfter(endTime);
-        } catch (Exception e) {
-            return true; // If parsing fails, allow the appointment
+        for (com.klinik.model.DoctorAvailability avail : availabilities) {
+            if (!appointmentTime.isBefore(avail.getStartTime()) && appointmentTime.isBefore(avail.getEndTime())) {
+                return true; // The appointment time falls within an available slot
+            }
         }
+        return false;
     }
 
     public List<LocalTime> getAvailableTimeSlots(Long doctorId, LocalDate date) {
@@ -147,21 +148,23 @@ public class AppointmentService {
                 .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + doctorId));
 
         List<Appointment> existingAppointments = appointmentRepository.findByTarihAndDoctor(date, doctor);
+        List<com.klinik.model.DoctorAvailability> availabilities = doctorAvailabilityRepository
+                .findByDoctorAndDayOfWeek(doctor, date.getDayOfWeek());
 
-        // Generate available time slots based on working hours
-        // This is a simplified implementation - you can enhance it based on your needs
-        List<LocalTime> allSlots = List.of(
-                LocalTime.of(9, 0), LocalTime.of(9, 30),
-                LocalTime.of(10, 0), LocalTime.of(10, 30),
-                LocalTime.of(11, 0), LocalTime.of(11, 30),
-                LocalTime.of(14, 0), LocalTime.of(14, 30),
-                LocalTime.of(15, 0), LocalTime.of(15, 30),
-                LocalTime.of(16, 0), LocalTime.of(16, 30));
+        java.util.List<LocalTime> allSlots = new java.util.ArrayList<>();
+        
+        // Generate 30-minute slots based on the doctor's real availabilities for that day
+        for (com.klinik.model.DoctorAvailability avail : availabilities) {
+            LocalTime currentSlot = avail.getStartTime();
+            while (currentSlot.isBefore(avail.getEndTime())) {
+                allSlots.add(currentSlot);
+                currentSlot = currentSlot.plusMinutes(30);
+            }
+        }
 
         return allSlots.stream()
                 .filter(slot -> existingAppointments.stream()
                         .noneMatch(app -> app.getSaat().equals(slot)))
-                .filter(slot -> isWithinWorkingHours(doctor, slot))
                 .toList();
     }
 }

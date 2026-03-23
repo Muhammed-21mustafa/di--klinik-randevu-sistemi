@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import api from '../api/api';
+import toast, { Toaster } from 'react-hot-toast';
 
 const AppointmentForm = () => {
     const [formData, setFormData] = useState({
@@ -75,7 +76,7 @@ const AppointmentForm = () => {
             tc: formData.tc,
             telefon: formData.telefon,
             tarih: formData.tarih,
-            saat: formData.saat,
+            saat: formData.saat.substring(0, 5), // Backend'in beklediği 'HH:mm' formatına çeviriyoruz
             bolum: formData.bolum,
             doctor: { id: formData.doctorId }
         };
@@ -83,7 +84,7 @@ const AppointmentForm = () => {
         try {
             await api.post('/appointments/public', appointmentData);
             setSubmitStatus('success');
-            setMessage('Randevunuz başarıyla oluşturuldu! Sizi en kısa sürede arayacağız.');
+            toast.success('Randevunuz başarıyla oluşturuldu! Size en kısa sürede dönüş yapacağız.');
             setFormData({
                 hastaAd: '',
                 hastaSoyad: '',
@@ -98,9 +99,10 @@ const AppointmentForm = () => {
         } catch (err) {
             setSubmitStatus('error');
             if (err.response && err.response.data) {
-                setMessage(typeof err.response.data === 'string' ? err.response.data : JSON.stringify(err.response.data));
+                const errorMsg = typeof err.response.data === 'string' ? err.response.data : JSON.stringify(err.response.data);
+                toast.error(`Hata: ${errorMsg}`);
             } else {
-                setMessage('Randevu oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+                toast.error('Randevu oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
             }
         }
     };
@@ -114,6 +116,7 @@ const AppointmentForm = () => {
 
     return (
         <section id="appointment" className="py-24 sm:py-32 bg-slate-50 relative overflow-hidden">
+            <Toaster position="top-right" />
             {/* Background Decorations */}
             <div className="absolute top-0 left-0 -ml-20 -mt-20 w-80 h-80 rounded-full bg-blue-100 blur-3xl opacity-50 pointer-events-none"></div>
             <div className="absolute bottom-0 right-0 -mr-20 -mb-20 w-96 h-96 rounded-full bg-teal-50 blur-3xl opacity-50 pointer-events-none"></div>
@@ -184,16 +187,6 @@ const AppointmentForm = () => {
                             <h2 className="text-2xl font-bold text-slate-900">Randevu Oluşturun</h2>
                             <p className="mt-2 text-slate-500">Formu eksiksiz doldurarak hemen randevunuzu planlayın.</p>
                         </div>
-
-                        {submitStatus && (
-                            <div className={`mb-8 p-4 rounded-xl border flex items-start gap-3 ${submitStatus === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'} animate-fade-in`}>
-                                {submitStatus === 'success' ? <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" /> : <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />}
-                                <div>
-                                    <h3 className="text-sm font-bold">{submitStatus === 'success' ? 'Randevu Onaylandı' : 'Bir Sorun Oluştu'}</h3>
-                                    <p className="text-sm mt-1 opacity-90">{message}</p>
-                                </div>
-                            </div>
-                        )}
 
                         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6">
                             <div>
@@ -305,11 +298,14 @@ const AppointmentForm = () => {
                                         {loadingSlots ? (
                                             <option disabled>Yükleniyor...</option>
                                         ) : (
-                                            availableSlots.map((slot, index) => (
-                                                <option key={index} value={slot}>
-                                                    {slot}
-                                                </option>
-                                            ))
+                                            availableSlots.map((slot, index) => {
+                                                const formattedSlot = slot.substring(0, 5); // Sadece saat ve dakikayı göster (örn. 11:30)
+                                                return (
+                                                    <option key={index} value={slot}>
+                                                        {formattedSlot}
+                                                    </option>
+                                                );
+                                            })
                                         )}
                                     </select>
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">

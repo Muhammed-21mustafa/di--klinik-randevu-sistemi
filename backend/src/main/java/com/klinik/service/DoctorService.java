@@ -18,6 +18,9 @@ public class DoctorService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private com.klinik.repository.DoctorAvailabilityRepository doctorAvailabilityRepository;
+
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
     }
@@ -105,5 +108,26 @@ public class DoctorService {
                 .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + email));
         doctor.setSifre(passwordEncoder.encode(newPassword));
         doctorRepository.save(doctor);
+    }
+
+    public List<com.klinik.model.DoctorAvailability> getDoctorAvailabilities(Long doctorId) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + doctorId));
+        return doctorAvailabilityRepository.findByDoctor(doctor);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void saveDoctorAvailabilities(Long doctorId, List<com.klinik.model.DoctorAvailability> availabilities) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + doctorId));
+
+        // Delete existing
+        doctorAvailabilityRepository.deleteByDoctor(doctor);
+        
+        // Save new
+        for (com.klinik.model.DoctorAvailability availability : availabilities) {
+            availability.setDoctor(doctor);
+            doctorAvailabilityRepository.save(availability);
+        }
     }
 }
