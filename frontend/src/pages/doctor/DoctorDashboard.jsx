@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/api';
 import toast, { Toaster } from 'react-hot-toast';
-import { Calendar, Clock, Plus, Trash2, Save, LogOut } from 'lucide-react';
+import { Calendar, Clock, Plus, Trash2, Save, LogOut, CheckCircle, XCircle } from 'lucide-react';
 
 const DAYS_OF_WEEK = [
     { value: 'MONDAY', label: 'Pazartesi' },
@@ -13,6 +13,13 @@ const DAYS_OF_WEEK = [
     { value: 'SATURDAY', label: 'Cumartesi' },
     { value: 'SUNDAY', label: 'Pazar' }
 ];
+
+const statusMapper = {
+    'PENDING': 'BEKLEMEDE',
+    'APPROVED': 'ONAYLANDI',
+    'COMPLETED': 'TAMAMLANDI',
+    'CANCELLED': 'İPTAL EDİLDİ'
+};
 
 const DoctorDashboard = () => {
     const { logout, user } = useAuth();
@@ -67,6 +74,17 @@ const DoctorDashboard = () => {
             toast.success("Çalışma saatleri başarıyla kaydedildi!");
         } catch (error) {
             toast.error("Hata oluştu. Lütfen tekrar deneyin.");
+        }
+    };
+
+    const handleStatusChange = async (appt, newStatus) => {
+        try {
+            await api.patch(`/appointments/${appt.id}/status`, { status: newStatus });
+            const updatedAppt = { ...appt, status: newStatus };
+            setAppointments(appointments.map(a => a.id === appt.id ? updatedAppt : a));
+            toast.success(`Randevu durumu "${statusMapper[newStatus]}" olarak güncellendi!`);
+        } catch (error) {
+            toast.error("Randevu güncellenirken bir hata oluştu.");
         }
     };
 
@@ -213,6 +231,7 @@ const DoctorDashboard = () => {
                                             <th className="px-6 py-4">Telefon</th>
                                             <th className="px-6 py-4">Bölüm</th>
                                             <th className="px-6 py-4">Durum</th>
+                                            <th className="px-6 py-4 text-center">İşlem</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -224,9 +243,41 @@ const DoctorDashboard = () => {
                                                 <td className="px-6 py-4 text-slate-500">{appt.telefon}</td>
                                                 <td className="px-6 py-4">{appt.bolum}</td>
                                                 <td className="px-6 py-4">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${appt.status === 'BEKLIYOR' ? 'bg-amber-100 text-amber-700' : appt.status === 'ONAYLANDI' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
-                                                        {appt.status || 'BEKLİYOR'}
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${appt.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : appt.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : appt.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}`}>
+                                                        {statusMapper[appt.status || 'PENDING']}
                                                     </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        {(appt.status === 'PENDING' || !appt.status) && (
+                                                            <>
+                                                                <button 
+                                                                    onClick={() => handleStatusChange(appt, 'APPROVED')}
+                                                                    className="p-2 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold"
+                                                                    title="Onayla"
+                                                                >
+                                                                    <CheckCircle size={16} />
+                                                                    Onayla
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => handleStatusChange(appt, 'CANCELLED')}
+                                                                    className="p-2 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold"
+                                                                    title="İptal Et"
+                                                                >
+                                                                    <XCircle size={16} />
+                                                                    İptal Et
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                        {appt.status === 'APPROVED' && (
+                                                            <button 
+                                                                onClick={() => handleStatusChange(appt, 'COMPLETED')}
+                                                                className="px-3 py-1.5 bg-blue-100 text-blue-600 hover:bg-blue-200 rounded-lg transition-colors text-xs font-bold"
+                                                            >
+                                                                Tamamlandı İşaretle
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}

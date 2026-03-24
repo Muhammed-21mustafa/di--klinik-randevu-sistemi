@@ -54,8 +54,8 @@ public class DoctorController {
     }
 
     @PutMapping("/profile/{id}")
-    @PreAuthorize("hasRole('DOCTOR')")
-    public ResponseEntity<Doctor> updateDoctorProfile(@PathVariable Long id, @Valid @RequestBody Doctor doctorDetails) {
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<Doctor> updateDoctorProfile(@PathVariable Long id, @RequestBody Doctor doctorDetails) {
         try {
             Doctor updatedDoctor = doctorService.updateDoctor(id, doctorDetails);
             return ResponseEntity.ok(updatedDoctor);

@@ -115,6 +115,14 @@ public class AppointmentService {
         return appointmentRepository.save(appointment);
     }
 
+    public Appointment updateAppointmentStatus(Long id, Appointment.AppointmentStatus newStatus) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Randevu bulunamadı: " + id));
+
+        appointment.setStatus(newStatus);
+        return appointmentRepository.save(appointment);
+    }
+
     public void deleteAppointment(Long id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Randevu bulunamadı: " + id));

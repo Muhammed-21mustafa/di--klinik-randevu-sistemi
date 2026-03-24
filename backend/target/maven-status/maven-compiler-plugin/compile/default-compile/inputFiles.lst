@@ -4,6 +4,7 @@ C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klin
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\model\Doctor.java
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\KlinikApplication.java
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\model\Appointment.java
+C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\dto\AppointmentStatusUpdateDTO.java
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\model\Admin.java
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\security\JwtTokenProvider.java
 C:\Users\musta\Desktop\dis-klinik-randevu-sistemi\backend\src\main\java\com\klinik\security\SecurityConfig.java

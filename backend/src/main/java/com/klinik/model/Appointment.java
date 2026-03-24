@@ -56,7 +56,7 @@ public class Appointment {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AppointmentStatus status = AppointmentStatus.BEKLEMEDE;
+    private AppointmentStatus status = AppointmentStatus.PENDING;
     
     @OneToOne(mappedBy = "appointment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Invoice invoice;
@@ -171,6 +171,6 @@ public class Appointment {
     }
     
     public enum AppointmentStatus {
-        BEKLEMEDE, ONAYLANDI, TAMAMLANDI, IPTAL_EDILDI
+        PENDING, APPROVED, COMPLETED, CANCELLED
     }
 }

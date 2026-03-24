@@ -98,6 +98,19 @@ public class AppointmentController {
         }
     }
 
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<?> updateAppointmentStatus(@PathVariable Long id,
+            @Valid @RequestBody com.klinik.dto.AppointmentStatusUpdateDTO statusUpdate) {
+        try {
+            Appointment updatedAppointment = appointmentService.updateAppointmentStatus(id, statusUpdate.getStatus());
+            return ResponseEntity.ok(AppointmentDTO.fromEntity(updatedAppointment));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(
+                    e.getMessage() != null ? e.getMessage() : "Randevu statüsü güncellenirken beklenmeyen bir hata oluştu");
+        }
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
     public ResponseEntity<?> deleteAppointment(@PathVariable Long id) {

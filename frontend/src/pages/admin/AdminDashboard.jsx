@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/api';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Users, UserPlus, Calendar as CalendarIcon, DollarSign, LogOut } from 'lucide-react';
+import { Users, UserPlus, Calendar as CalendarIcon, DollarSign, LogOut, Edit } from 'lucide-react';
+import toast, { Toaster } from 'react-hot-toast';
 
 const AdminDashboard = () => {
     const { logout, user } = useAuth();
@@ -31,6 +32,26 @@ const AdminDashboard = () => {
 
     if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-50">Yükleniyor...</div>;
 
+    const handleUpdatePrice = async (doctor) => {
+        const newPrice = window.prompt(`${doctor.ad} ${doctor.soyad} için yeni seans ücretini girin (₺):`, doctor.ucret);
+        if (newPrice === null || newPrice.trim() === '') return;
+        
+        const priceNum = parseFloat(newPrice.replace(',', '.'));
+        if (isNaN(priceNum) || priceNum <= 0) {
+            toast.error("Lütfen sıfırdan büyük geçerli bir ücret girin.");
+            return;
+        }
+
+        try {
+            const updatedDoc = { ...doctor, ucret: priceNum };
+            await api.put(`/doctors/profile/${doctor.id}`, updatedDoc);
+            setDoctors(doctors.map(d => d.id === doctor.id ? {...d, ucret: priceNum} : d));
+            toast.success("Doktor ücreti başarıyla güncellendi!");
+        } catch (error) {
+            toast.error("Ücret güncellenirken bir hata oluştu.");
+        }
+    };
+
     const chartData = [
         { name: 'Toplam Randevu', value: stats?.totalAppointments || 0 },
         { name: 'Toplam Hasta', value: stats?.totalPatients || 0 },
@@ -39,6 +60,7 @@ const AdminDashboard = () => {
 
     return (
         <div className="min-h-screen bg-slate-100 flex">
+            <Toaster position="top-right" />
             {/* Sidebar */}
             <aside className="w-64 bg-slate-900 text-white flex flex-col fixed h-full z-10">
                 <div className="p-6 border-b border-slate-800">
@@ -143,6 +165,7 @@ const AdminDashboard = () => {
                                         <th className="px-6 py-4">Uzmanlık</th>
                                         <th className="px-6 py-4">Deneyim (Yıl)</th>
                                         <th className="px-6 py-4">Seans Ücreti</th>
+                                        <th className="px-6 py-4 text-center">İşlem</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -153,11 +176,23 @@ const AdminDashboard = () => {
                                             <td className="px-6 py-4"><span className="bg-blue-100 text-blue-700 font-medium rounded-lg px-3 py-1 text-xs">{doctor.uzmanlik}</span></td>
                                             <td className="px-6 py-4 text-center">{doctor.deneyim}</td>
                                             <td className="px-6 py-4 text-emerald-600 font-bold">₺{doctor.ucret}</td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center justify-center">
+                                                    <button 
+                                                        onClick={() => handleUpdatePrice(doctor)}
+                                                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold"
+                                                        title="Ücreti Güncelle"
+                                                    >
+                                                        <Edit size={16} />
+                                                        Ücreti Güncelle
+                                                    </button>
+                                                </div>
+                                            </td>
                                         </tr>
                                     ))}
                                     {doctors.length === 0 && (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-8 text-center text-slate-500">Sistemde henüz kayıtlı doktor bulunmamaktadır.</td>
+                                            <td colSpan="6" className="px-6 py-8 text-center text-slate-500">Sistemde henüz kayıtlı doktor bulunmamaktadır.</td>
                                         </tr>
                                     )}
                                 </tbody>
