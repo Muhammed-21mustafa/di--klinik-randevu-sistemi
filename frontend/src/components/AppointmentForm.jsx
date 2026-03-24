@@ -297,6 +297,8 @@ const AppointmentForm = () => {
                                         <option value="">Saat Seçiniz</option>
                                         {loadingSlots ? (
                                             <option disabled>Yükleniyor...</option>
+                                        ) : availableSlots.length === 0 && formData.tarih && formData.doctorId ? (
+                                            <option value="" disabled>Bu tarihte uygun saat bulunmuyor</option>
                                         ) : (
                                             availableSlots.map((slot, index) => {
                                                 const formattedSlot = slot.substring(0, 5); // Sadece saat ve dakikayı göster (örn. 11:30)

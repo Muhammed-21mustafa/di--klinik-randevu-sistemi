@@ -29,11 +29,12 @@ const LoginPage = () => {
             };
             
             const response = await api.post('/auth/login', payload, requestConfig);
-            const { token, userId, username, role } = response.data;
+            const { token, userId, username, email, role } = response.data;
             
             // Convert single string role to an array for compatibility with the ProtectedRoute logic
             const rolesArray = role ? [role] : [];
-            const userObj = { id: userId, username, email: username, roles: rolesArray };
+            const actualUsername = username || email;
+            const userObj = { id: userId, username: actualUsername, email: actualUsername, roles: rolesArray };
             
             login(userObj, token);
             toast.success("Giriş başarılı!");

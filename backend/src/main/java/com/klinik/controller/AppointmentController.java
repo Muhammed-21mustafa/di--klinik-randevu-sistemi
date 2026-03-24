@@ -1,6 +1,7 @@
 package com.klinik.controller;
 
 import com.klinik.model.Appointment;
+import com.klinik.dto.AppointmentDTO;
 import com.klinik.service.AppointmentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/appointments")
@@ -26,7 +28,7 @@ public class AppointmentController {
     public ResponseEntity<?> createAppointmentPublic(@Valid @RequestBody Appointment appointment) {
         try {
             Appointment savedAppointment = appointmentService.createAppointment(appointment);
-            return ResponseEntity.ok(savedAppointment);
+            return ResponseEntity.ok(AppointmentDTO.fromEntity(savedAppointment));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(
                     e.getMessage() != null ? e.getMessage() : "Randevu oluşturulurken beklenmeyen bir hata oluştu");
@@ -45,12 +47,13 @@ public class AppointmentController {
     }
 
     @GetMapping("/public/patient")
-    public ResponseEntity<List<Appointment>> getPatientAppointments(
+    public ResponseEntity<List<AppointmentDTO>> getPatientAppointments(
             @RequestParam String tc,
             @RequestParam String hastaAd,
             @RequestParam String hastaSoyad) {
         List<Appointment> appointments = appointmentService.getAppointmentsByPatient(tc, hastaAd, hastaSoyad);
-        return ResponseEntity.ok(appointments);
+        List<AppointmentDTO> dtos = appointments.stream().map(AppointmentDTO::fromEntity).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/public/available-slots")
@@ -64,20 +67,22 @@ public class AppointmentController {
     // Protected endpoints for doctors
     @GetMapping("/doctor/{doctorId}")
     @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
-    public ResponseEntity<List<Appointment>> getDoctorAppointments(@PathVariable Long doctorId) {
+    public ResponseEntity<List<AppointmentDTO>> getDoctorAppointments(@PathVariable Long doctorId) {
         List<Appointment> appointments = appointmentService.getAppointmentsByDoctor(doctorId);
-        return ResponseEntity.ok(appointments);
+        List<AppointmentDTO> dtos = appointments.stream().map(AppointmentDTO::fromEntity).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/doctor/{doctorId}/date-range")
     @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
-    public ResponseEntity<List<Appointment>> getDoctorAppointmentsByDateRange(
+    public ResponseEntity<List<AppointmentDTO>> getDoctorAppointmentsByDateRange(
             @PathVariable Long doctorId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         List<Appointment> appointments = appointmentService.getDoctorAppointmentsByDateRange(doctorId, startDate,
                 endDate);
-        return ResponseEntity.ok(appointments);
+        List<AppointmentDTO> dtos = appointments.stream().map(AppointmentDTO::fromEntity).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 
     @PutMapping("/{id}")
@@ -86,7 +91,7 @@ public class AppointmentController {
             @Valid @RequestBody Appointment appointmentDetails) {
         try {
             Appointment updatedAppointment = appointmentService.updateAppointment(id, appointmentDetails);
-            return ResponseEntity.ok(updatedAppointment);
+            return ResponseEntity.ok(AppointmentDTO.fromEntity(updatedAppointment));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(
                     e.getMessage() != null ? e.getMessage() : "Randevu güncellenirken beklenmeyen bir hata oluştu");
@@ -107,17 +112,19 @@ public class AppointmentController {
     // Admin endpoints
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<Appointment>> getAllAppointments() {
+    public ResponseEntity<List<AppointmentDTO>> getAllAppointments() {
         List<Appointment> appointments = appointmentService.getAllAppointments();
-        return ResponseEntity.ok(appointments);
+        List<AppointmentDTO> dtos = appointments.stream().map(AppointmentDTO::fromEntity).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/date-range")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<Appointment>> getAppointmentsByDateRange(
+    public ResponseEntity<List<AppointmentDTO>> getAppointmentsByDateRange(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         List<Appointment> appointments = appointmentService.getAppointmentsByDateRange(startDate, endDate);
-        return ResponseEntity.ok(appointments);
+        List<AppointmentDTO> dtos = appointments.stream().map(AppointmentDTO::fromEntity).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 }
