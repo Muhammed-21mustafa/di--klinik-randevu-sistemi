@@ -43,8 +43,8 @@ const AdminDashboard = () => {
         }
 
         try {
-            const updatedDoc = { ...doctor, ucret: priceNum };
-            await api.put(`/doctors/profile/${doctor.id}`, updatedDoc);
+            // Sadece gerekli alanı İngilizce key (`price`) ile yolluyoruz.
+            await api.patch(`/doctors/${doctor.id}/details`, { price: priceNum });
             setDoctors(doctors.map(d => d.id === doctor.id ? {...d, ucret: priceNum} : d));
             toast.success("Doktor ücreti başarıyla güncellendi!");
         } catch (error) {

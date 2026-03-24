@@ -64,6 +64,17 @@ public class DoctorController {
         }
     }
 
+    @PatchMapping("/{id}/details")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<Doctor> updateDoctorDetails(@PathVariable Long id, @RequestBody com.klinik.dto.DoctorUpdateDTO dto) {
+        try {
+            Doctor updatedDoctor = doctorService.updateDoctorDetails(id, dto);
+            return ResponseEntity.ok(updatedDoctor);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
     @PostMapping("/change-password")
     @PreAuthorize("hasRole('DOCTOR')")
     public ResponseEntity<String> changePassword(@RequestParam String email,

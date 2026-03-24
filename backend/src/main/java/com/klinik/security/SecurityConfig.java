@@ -69,7 +69,7 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/doctors/**").hasRole("DOCTOR")
+                .requestMatchers("/doctors/**").hasAnyRole("DOCTOR", "ADMIN")
                 .anyRequest().authenticated()
             );
 

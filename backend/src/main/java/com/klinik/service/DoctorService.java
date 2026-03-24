@@ -80,6 +80,26 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
+    public Doctor updateDoctorDetails(Long id, com.klinik.dto.DoctorUpdateDTO dto) {
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + id));
+
+        if (dto.getPrice() != null) {
+            doctor.setUcret(dto.getPrice());
+        }
+        if (dto.getExperience() != null) {
+            doctor.setDeneyim(dto.getExperience());
+        }
+        if (dto.getSpecialty() != null) {
+            doctor.setUzmanlik(dto.getSpecialty());
+        }
+        if (dto.getAbout() != null) {
+            doctor.setHakkinda(dto.getAbout());
+        }
+
+        return doctorRepository.save(doctor);
+    }
+
     public void deleteDoctor(Long id) {
         Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Doktor bulunamadı: " + id));
